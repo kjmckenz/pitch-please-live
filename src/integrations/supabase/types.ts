@@ -14,16 +14,318 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string
+          ends_at: string | null
+          id: string
+          location: string
+          luma_url: string | null
+          max_pitches: number
+          registration_open: boolean
+          slug: string
+          starts_at: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          ends_at?: string | null
+          id?: string
+          location?: string
+          luma_url?: string | null
+          max_pitches?: number
+          registration_open?: boolean
+          slug: string
+          starts_at: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          ends_at?: string | null
+          id?: string
+          location?: string
+          luma_url?: string | null
+          max_pitches?: number
+          registration_open?: boolean
+          slug?: string
+          starts_at?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      feedback: {
+        Row: {
+          answers: NonNullable<Json>
+          audience_key: string
+          created_at: string
+          event_id: string
+          id: string
+          moderated_at: string | null
+          moderated_by: string | null
+          pitch_id: string
+          status: string
+          was_flagged: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          answers: NonNullable<Json>
+          audience_key: string
+          created_at?: string
+          event_id: string
+          id?: string
+          moderated_at?: string | null
+          moderated_by?: string | null
+          pitch_id: string
+          status?: string
+          was_flagged?: boolean
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          audience_key?: string
+          created_at?: string
+          event_id?: string
+          id?: string
+          moderated_at?: string | null
+          moderated_by?: string | null
+          pitch_id?: string
+          status?: string
+          was_flagged?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feedback_pitch_id_fkey"
+            columns: ["pitch_id"]
+            isOneToOne: false
+            referencedRelation: "pitches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      feedback_strikes: {
+        Row: {
+          audience_key: string
+          pitch_id: string
+          prompts: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience_key: string
+          pitch_id: string
+          prompts?: number
+          updated_at?: string
+        }
+        Update: {
+          audience_key?: string
+          pitch_id?: string
+          prompts?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_strikes_pitch_id_fkey"
+            columns: ["pitch_id"]
+            isOneToOne: false
+            referencedRelation: "pitches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pitches: {
+        Row: {
+          created_at: string
+          ended_at: string | null
+          event_id: string
+          feedback_wanted: string
+          id: string
+          link: string | null
+          live_started_at: string | null
+          problem: string
+          registration_id: string
+          running_order: number | null
+          solution: string
+          stage: string
+          status: string
+          summary: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ended_at?: string | null
+          event_id: string
+          feedback_wanted?: string
+          id?: string
+          link?: string | null
+          live_started_at?: string | null
+          problem?: string
+          registration_id: string
+          running_order?: number | null
+          solution?: string
+          stage?: string
+          status?: string
+          summary: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          ended_at?: string | null
+          event_id?: string
+          feedback_wanted?: string
+          id?: string
+          link?: string | null
+          live_started_at?: string | null
+          problem?: string
+          registration_id?: string
+          running_order?: number | null
+          solution?: string
+          stage?: string
+          status?: string
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pitches_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pitches_registration_id_fkey"
+            columns: ["registration_id"]
+            isOneToOne: true
+            referencedRelation: "registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      registrations: {
+        Row: {
+          access_token: string
+          created_at: string
+          device_key: string | null
+          email: string | null
+          event_id: string
+          id: string
+          name: string | null
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_token?: string
+          created_at?: string
+          device_key?: string | null
+          email?: string | null
+          event_id: string
+          id?: string
+          name?: string | null
+          role: string
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          device_key?: string | null
+          email?: string | null
+          event_id?: string
+          id?: string
+          name?: string | null
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registrations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_invites: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      bump_feedback_strike: {
+        Args: { _audience_key: string; _pitch_id: string }
+        Returns: number
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "host" | "moderator"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +452,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["host", "moderator"],
+    },
   },
 } as const
