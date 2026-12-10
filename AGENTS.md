@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Backend is the owner's own external Supabase project, never Lovable Cloud. Why: the owner chose it explicitly; do not call `supabase--enable`.
+- Feedback moderation, question rotation and pitch-limit rules live as pure functions in `src/lib/moderation.ts`, `src/lib/questions.ts` and `src/lib/pitch-rules.ts`, with tests in `src/test/`. Why: the browser form and the server check must apply the same rules; the server check is the one that counts.
+- The theme is dark-only, defined in `:root` of `src/styles.css`. Why: screens are used in dimmed event rooms and on a projector.
