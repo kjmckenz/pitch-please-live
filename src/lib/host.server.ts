@@ -257,7 +257,10 @@ export async function movePitch(pitchId: string, direction: "up" | "down") {
 
 export async function goLive(pitchId: string) {
   const pitch = await getPitch(pitchId);
-  if (pitch.status !== "approved") throw new Error("Only an approved pitch can go live.");
+  // A finished pitch may go live again (a restart, or a sample pitch used for rehearsals).
+  if (pitch.status !== "approved" && pitch.status !== "ended") {
+    throw new Error("Only an approved pitch can go live.");
+  }
   const now = new Date().toISOString();
   // One live pitch per event: end whichever is live before starting this one.
   const { error: endError } = await db
@@ -268,9 +271,9 @@ export async function goLive(pitchId: string) {
   check(endError);
   const { error } = await db
     .from("pitches")
-    .update({ status: "live", live_started_at: now })
+    .update({ status: "live", live_started_at: now, ended_at: null })
     .eq("id", pitchId)
-    .eq("status", "approved");
+    .in("status", ["approved", "ended"]);
   check(error);
   return { ok: true };
 }

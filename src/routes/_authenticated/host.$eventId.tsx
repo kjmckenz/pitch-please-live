@@ -213,6 +213,15 @@ function ControlPanel() {
                               Go live
                             </Button>
                           )}
+                          {pitch.status === "ended" && (
+                            <Button
+                              variant="secondary"
+                              disabled={busy}
+                              onClick={() => start.mutate({ data: { pitchId: pitch.id } })}
+                            >
+                              Go live again
+                            </Button>
+                          )}
                           {pitch.status === "live" && (
                             <Button
                               variant="destructive"
