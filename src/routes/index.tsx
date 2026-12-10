@@ -1,12 +1,19 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
 import { CalendarDays, MapPin } from "lucide-react";
 
+import { Brand } from "@/components/Brand";
 import { PracticeFeedback } from "@/components/PracticeFeedback";
+import { formatEventDate } from "@/lib/format";
+import { fetchEvents } from "@/lib/public.functions";
 
 const DESCRIPTION =
   "Run a pitch event where the audience scans one QR code and sends short, anonymous feedback the pitcher sees while still on stage.";
 
+const eventsQuery = queryOptions({ queryKey: ["events"], queryFn: () => fetchEvents() });
+
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(eventsQuery),
   head: () => ({
     meta: [
       { title: "Pitch Live — live audience feedback for pitch events" },
@@ -18,6 +25,12 @@ export const Route = createFileRoute("/")({
     ],
   }),
   component: Index,
+  notFoundComponent: () => <p className="p-10 text-center">Page not found.</p>,
+  errorComponent: ({ error }: ErrorComponentProps) => (
+    <p role="alert" className="p-10 text-center text-destructive">
+      {error instanceof Error ? error.message : "This page didn’t load. Please reload."}
+    </p>
+  ),
 });
 
 const STEPS = [
@@ -40,13 +53,14 @@ const STEPS = [
 ];
 
 function Index() {
+  const { data: events } = useSuspenseQuery(eventsQuery);
   return (
     <div className="min-h-screen bg-background" style={{ backgroundImage: "var(--spotlight)" }}>
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <p className="font-display text-xl font-extrabold tracking-tight">
-          Pitch <span className="text-primary">Live</span>
-        </p>
-        <p className="text-sm text-muted-foreground">Hosted by Kerry McKenzie</p>
+        <Brand />
+        <Link to="/host" className="text-sm font-medium text-muted-foreground underline">
+          Host panel
+        </Link>
       </header>
 
       <main className="mx-auto max-w-6xl px-5 pb-20">
@@ -60,27 +74,47 @@ function Index() {
               notes on their own screen and can respond on the spot.
             </p>
 
-            <article className="mt-8 max-w-xl rounded-2xl border border-border bg-card p-5">
-              <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-                Example event
-              </p>
-              <h2 className="mt-2 text-xl font-bold leading-snug">
-                The Founder’s Canvas: A Creative Strategy Workshop for Technical Founders Stuck on a
-                Startup Problem
-              </h2>
-              <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-start gap-2">
-                  <CalendarDays className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                  Thursday, June 3, 2027 · 11:30 AM – 2:30 PM EDT
-                </li>
-                <li className="flex items-start gap-2">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                  Toronto Public Library, Lillian H. Smith Branch (Auditorium), 239 College St,
-                  Toronto
-                </li>
+            <h2 className="mt-10 text-2xl font-bold">Events</h2>
+            {events.length === 0 ? (
+              <p className="mt-3 text-muted-foreground">No events are scheduled yet.</p>
+            ) : (
+              <ul className="mt-4 max-w-xl space-y-4">
+                {events.map((event) => (
+                  <li key={event.slug}>
+                    <Link
+                      to="/events/$slug"
+                      params={{ slug: event.slug }}
+                      className="block rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary"
+                    >
+                      <h3 className="text-xl font-bold leading-snug">{event.title}</h3>
+                      <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                        <li className="flex items-start gap-2">
+                          <CalendarDays
+                            className="mt-0.5 size-4 shrink-0 text-primary"
+                            aria-hidden="true"
+                          />
+                          {formatEventDate(event.startsAt, event.endsAt)}
+                        </li>
+                        {event.location && (
+                          <li className="flex items-start gap-2">
+                            <MapPin
+                              className="mt-0.5 size-4 shrink-0 text-primary"
+                              aria-hidden="true"
+                            />
+                            {event.location}
+                          </li>
+                        )}
+                      </ul>
+                      <p className="mt-3 text-sm font-semibold text-primary">
+                        {event.registrationOpen
+                          ? "Register to pitch or attend →"
+                          : "Registration opens soon →"}
+                      </p>
+                    </Link>
+                  </li>
+                ))}
               </ul>
-              <p className="mt-4 text-sm text-muted-foreground">Registration is not open yet.</p>
-            </article>
+            )}
           </div>
 
           <div>

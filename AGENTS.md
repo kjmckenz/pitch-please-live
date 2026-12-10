@@ -34,3 +34,8 @@ use the editor.
 - Backend is the owner's own external Supabase project, never Lovable Cloud. Why: the owner chose it explicitly; do not call `supabase--enable`.
 - Feedback moderation, question rotation and pitch-limit rules live as pure functions in `src/lib/moderation.ts`, `src/lib/questions.ts` and `src/lib/pitch-rules.ts`, with tests in `src/test/`. Why: the browser form and the server check must apply the same rules; the server check is the one that counts.
 - The theme is dark-only, defined in `:root` of `src/styles.css`. Why: screens are used in dimmed event rooms and on a projector.
+- Tables are locked (RLS on, no browser policies); all reads and writes go through server functions in `src/lib/*.functions.ts` that call helpers in `*.server.ts` using the admin client. Why: moderation, limits and the "only while live" rule must be enforced on the server, and audience members have no account.
+- Host/moderator functions use `requireSupabaseAuth` and check the caller's role from `user_roles` with the caller's own client before any admin-client work. Roles are granted by matching a confirmed email to `staff_invites`.
+- `src/lib/auth-attacher.ts` (registered in `src/start.ts`) sends the session token with server function calls. Why: this user-managed Supabase project has no generated attacher.
+- Live screens poll every few seconds with React Query `refetchInterval`; no realtime subscriptions. Why: the owner asked for a simple refresh.
+- Dates are formatted in a fixed time zone in `src/lib/format.ts`. Why: server-rendered and browser output must match.

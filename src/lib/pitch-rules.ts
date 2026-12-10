@@ -1,8 +1,7 @@
 // Rules for who may submit a pitch to an event and when feedback is open.
 
 export type PitchSubmissionCheck =
-  | { allowed: true }
-  | { allowed: false; reason: "already_submitted" | "event_full" };
+  { allowed: true } | { allowed: false; reason: "already_submitted" | "event_full" };
 
 export function checkPitchSubmission(input: {
   /** Host-set limit of pitch submissions for the event. */

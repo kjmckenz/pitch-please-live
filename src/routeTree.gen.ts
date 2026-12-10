@@ -10,33 +10,148 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as EventsSlugRouteImport } from './routes/events.$slug'
+import { Route as LiveSlugRouteImport } from './routes/live.$slug'
+import { Route as PitcherTokenRouteImport } from './routes/pitcher.$token'
+import { Route as QrSlugRouteImport } from './routes/qr.$slug'
+import { Route as AuthenticatedHostIndexRouteImport } from './routes/_authenticated/host.index'
+import { Route as AuthenticatedHostEventIdRouteImport } from './routes/_authenticated/host.$eventId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsSlugRoute = EventsSlugRouteImport.update({
+  id: '/events/$slug',
+  path: '/events/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveSlugRoute = LiveSlugRouteImport.update({
+  id: '/live/$slug',
+  path: '/live/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PitcherTokenRoute = PitcherTokenRouteImport.update({
+  id: '/pitcher/$token',
+  path: '/pitcher/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QrSlugRoute = QrSlugRouteImport.update({
+  id: '/qr/$slug',
+  path: '/qr/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedHostIndexRoute = AuthenticatedHostIndexRouteImport.update({
+  id: '/host/',
+  path: '/host/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHostEventIdRoute =
+  AuthenticatedHostEventIdRouteImport.update({
+    id: '/host/$eventId',
+    path: '/host/$eventId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/events/$slug': typeof EventsSlugRoute
+  '/live/$slug': typeof LiveSlugRoute
+  '/pitcher/$token': typeof PitcherTokenRoute
+  '/qr/$slug': typeof QrSlugRoute
+  '/host/$eventId': typeof AuthenticatedHostEventIdRoute
+  '/host/': typeof AuthenticatedHostIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/events/$slug': typeof EventsSlugRoute
+  '/live/$slug': typeof LiveSlugRoute
+  '/pitcher/$token': typeof PitcherTokenRoute
+  '/qr/$slug': typeof QrSlugRoute
+  '/host/$eventId': typeof AuthenticatedHostEventIdRoute
+  '/host': typeof AuthenticatedHostIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/events/$slug': typeof EventsSlugRoute
+  '/live/$slug': typeof LiveSlugRoute
+  '/pitcher/$token': typeof PitcherTokenRoute
+  '/qr/$slug': typeof QrSlugRoute
+  '/_authenticated/host/$eventId': typeof AuthenticatedHostEventIdRoute
+  '/_authenticated/host/': typeof AuthenticatedHostIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/events/$slug'
+    | '/live/$slug'
+    | '/pitcher/$token'
+    | '/qr/$slug'
+    | '/host/$eventId'
+    | '/host/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/events/$slug'
+    | '/live/$slug'
+    | '/pitcher/$token'
+    | '/qr/$slug'
+    | '/host/$eventId'
+    | '/host'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/reset-password'
+    | '/events/$slug'
+    | '/live/$slug'
+    | '/pitcher/$token'
+    | '/qr/$slug'
+    | '/_authenticated/host/$eventId'
+    | '/_authenticated/host/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  EventsSlugRoute: typeof EventsSlugRoute
+  LiveSlugRoute: typeof LiveSlugRoute
+  PitcherTokenRoute: typeof PitcherTokenRoute
+  QrSlugRoute: typeof QrSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +163,94 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$slug': {
+      id: '/events/$slug'
+      path: '/events/$slug'
+      fullPath: '/events/$slug'
+      preLoaderRoute: typeof EventsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live/$slug': {
+      id: '/live/$slug'
+      path: '/live/$slug'
+      fullPath: '/live/$slug'
+      preLoaderRoute: typeof LiveSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pitcher/$token': {
+      id: '/pitcher/$token'
+      path: '/pitcher/$token'
+      fullPath: '/pitcher/$token'
+      preLoaderRoute: typeof PitcherTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/qr/$slug': {
+      id: '/qr/$slug'
+      path: '/qr/$slug'
+      fullPath: '/qr/$slug'
+      preLoaderRoute: typeof QrSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/host/': {
+      id: '/_authenticated/host/'
+      path: '/host'
+      fullPath: '/host/'
+      preLoaderRoute: typeof AuthenticatedHostIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/host/$eventId': {
+      id: '/_authenticated/host/$eventId'
+      path: '/host/$eventId'
+      fullPath: '/host/$eventId'
+      preLoaderRoute: typeof AuthenticatedHostEventIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedHostEventIdRoute: typeof AuthenticatedHostEventIdRoute
+  AuthenticatedHostIndexRoute: typeof AuthenticatedHostIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedHostEventIdRoute: AuthenticatedHostEventIdRoute,
+  AuthenticatedHostIndexRoute: AuthenticatedHostIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  EventsSlugRoute: EventsSlugRoute,
+  LiveSlugRoute: LiveSlugRoute,
+  PitcherTokenRoute: PitcherTokenRoute,
+  QrSlugRoute: QrSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
