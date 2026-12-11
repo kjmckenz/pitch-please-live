@@ -1,8 +1,10 @@
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
 
-import { check, parseAnswers, type Answer } from "./db.server";
+import { check, type Answer } from "./db.server";
+import { countVisibleNotes, readInsight, rewritePrompts } from "./insights.server";
 import { MAX_OFFENSIVE_PROMPTS, reviewFeedback, type FeedbackOutcome } from "./moderation";
 import { checkPitchSubmission, feedbackIsOpen, type PitchStatus } from "./pitch-rules";
+import { promptRefreshDue } from "./prompt-rules";
 import { questionsForPitch } from "./questions";
 import type { PitcherRegistration } from "./schemas";
 
@@ -298,10 +300,10 @@ export async function submitFeedback(input: {
   return { outcome: review.outcome, prompts: review.prompts };
 }
 
-export async function getPitcherScreen(token: string) {
+async function findPitcherPitch(token: string) {
   const { data: registration, error } = await db
     .from("registrations")
-    .select("id, name, role, events(title, slug)")
+    .select("id, name, role, events(title)")
     .eq("access_token", token)
     .maybeSingle();
   check(error);
@@ -309,30 +311,69 @@ export async function getPitcherScreen(token: string) {
 
   const { data: pitch, error: pitchError } = await db
     .from("pitches")
-    .select("id, title, status")
+    .select("id, title, summary, problem, solution, feedback_wanted, status")
     .eq("registration_id", registration.id)
     .maybeSingle();
   check(pitchError);
   if (!pitch) return null;
+  return { registration, pitch };
+}
 
-  // Only notes cleared for the pitcher: flagged ones wait for a moderator, hidden ones never show.
-  const { data: feedback, error: feedbackError } = await db
-    .from("feedback")
-    .select("id, created_at, answers")
-    .eq("pitch_id", pitch.id)
-    .eq("status", "visible")
-    .order("created_at", { ascending: false })
-    .limit(300);
-  check(feedbackError);
-
-  return {
+export async function getPitcherScreen(token: string) {
+  const found = await findPitcherPitch(token);
+  if (!found) return null;
+  const { registration, pitch } = found;
+  const status = pitch.status as PitchStatus;
+  const base = {
     eventTitle: registration.events?.title ?? "",
     pitcherName: registration.name ?? "",
-    pitch: { title: pitch.title, status: pitch.status as PitchStatus },
-    feedback: (feedback ?? []).map((item) => ({
-      id: item.id,
-      createdAt: item.created_at,
-      answers: parseAnswers(item.answers),
-    })),
+    pitch: { title: pitch.title, status },
   };
+  // Prompts exist only while the pitch is live; they are built from notes cleared for the pitcher.
+  if (status !== "live") return { ...base, noteCount: 0, prompts: [], refreshDue: false };
+
+  const [noteCount, insight] = await Promise.all([
+    countVisibleNotes(pitch.id),
+    readInsight(pitch.id),
+  ]);
+  return {
+    ...base,
+    noteCount,
+    prompts: noteCount === 0 ? [] : insight.prompts,
+    refreshDue: promptRefreshDue({
+      visibleNotes: noteCount,
+      notesAtLastRewrite: insight.notesAtLastRewrite,
+      lastRewriteAt: insight.lastRewriteAt,
+      rewriteStartedAt: insight.rewriteStartedAt,
+      now: Date.now(),
+    }),
+  };
+}
+
+/** Called by the pitcher's screen when its prompts are out of date; the rules are checked again here. */
+export async function refreshPitcherPrompts(token: string) {
+  const found = await findPitcherPitch(token);
+  if (!found || found.pitch.status !== "live") return { refreshed: false };
+  const { pitch } = found;
+  const [noteCount, insight] = await Promise.all([
+    countVisibleNotes(pitch.id),
+    readInsight(pitch.id),
+  ]);
+  const due = promptRefreshDue({
+    visibleNotes: noteCount,
+    notesAtLastRewrite: insight.notesAtLastRewrite,
+    lastRewriteAt: insight.lastRewriteAt,
+    rewriteStartedAt: insight.rewriteStartedAt,
+    now: Date.now(),
+  });
+  if (!due) return { refreshed: false };
+  const refreshed = await rewritePrompts({
+    id: pitch.id,
+    title: pitch.title,
+    summary: pitch.summary,
+    problem: pitch.problem,
+    solution: pitch.solution,
+    feedbackWanted: pitch.feedback_wanted,
+  });
+  return { refreshed };
 }

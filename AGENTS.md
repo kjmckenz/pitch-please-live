@@ -39,3 +39,5 @@ use the editor.
 - `src/lib/auth-attacher.ts` (registered in `src/start.ts`) sends the session token with server function calls. Why: this user-managed Supabase project has no generated attacher.
 - Live screens poll every few seconds with React Query `refetchInterval`; no realtime subscriptions. Why: the owner asked for a simple refresh.
 - Dates are formatted in a fixed time zone in `src/lib/format.ts`. Why: server-rendered and browser output must match.
+- Pitcher prompts are written by the AI gateway in `src/lib/insights.server.ts` and cached per pitch in `pitch_insights`; when to rewrite and the on-screen limits are pure functions in `src/lib/prompt-rules.ts`. The pitcher screen triggers the rewrite and the server re-checks the rule and takes a per-pitch turn. Why: polls must stay fast and one pitch must never run parallel AI calls.
+- The AI only ever receives feedback with status `visible`. Why: flagged or hidden notes must not reach the pitcher in any form.

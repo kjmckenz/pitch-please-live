@@ -6,6 +6,7 @@ import {
   getPitcherScreen,
   getPublicEvent,
   listPublicEvents,
+  refreshPitcherPrompts,
   registerAudience,
   registerPitcher,
   submitFeedback,
@@ -46,3 +47,9 @@ export const sendFeedback = createServerFn({ method: "POST" })
 export const fetchPitcherScreen = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ token: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => getPitcherScreen(data.token));
+
+// Public like the screen itself: the private link is the key, and the server decides whether a
+// rewrite is due, so calling this more often changes nothing.
+export const refreshPrompts = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ token: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => refreshPitcherPrompts(data.token));

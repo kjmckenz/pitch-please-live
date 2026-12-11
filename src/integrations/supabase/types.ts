@@ -148,6 +148,45 @@ export type Database = {
           },
         ]
       }
+      pitch_insights: {
+        Row: {
+          created_at: string
+          feedback_count: number
+          generated_at: string | null
+          generating_since: string | null
+          pitch_id: string
+          prompts: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          feedback_count?: number
+          generated_at?: string | null
+          generating_since?: string | null
+          pitch_id: string
+          prompts?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          feedback_count?: number
+          generated_at?: string | null
+          generating_since?: string | null
+          pitch_id?: string
+          prompts?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pitch_insights_pitch_id_fkey"
+            columns: ["pitch_id"]
+            isOneToOne: true
+            referencedRelation: "pitches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pitches: {
         Row: {
           created_at: string
